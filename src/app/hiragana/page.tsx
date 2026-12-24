@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import { recordLessonProgress } from "@/lib/progress";
 
 type Character = {
   id: number;
@@ -98,6 +99,43 @@ export default function HiraganaPage() {
 
     window.speechSynthesis.speak(utterance);
   }
+async function nextCharacter() {
+  if (!current) return;
+
+  const result = await recordLessonProgress(
+    "hiragana",
+    String(current.id)
+  );
+
+  if (!result.success) {
+    const { data } = await supabase.auth.getSession();
+
+    if (!data.session) {
+      alert(
+        id
+          ? "Login terlebih dahulu agar progres belajarmu tersimpan."
+          : "Please login to save your learning progress."
+      );
+    } else {
+      alert(
+        id
+          ? "Progres gagal disimpan. Silakan coba lagi."
+          : "Failed to save progress. Please try again."
+      );
+    }
+  }
+
+  if (index < characters.length - 1) {
+    setIndex(index + 1);
+  } else {
+    alert(
+      id
+        ? "Selamat! Kamu telah menyelesaikan semua karakter Hiragana."
+        : "Congratulations! You have completed all Hiragana characters."
+    );
+  }
+}
+
 
   function startQuiz() {
     if (characters.length < 4) return;
@@ -255,27 +293,20 @@ export default function HiraganaPage() {
 
     <div className="mt-10 flex justify-between gap-3">
 
-      <button
-        onClick={() =>
-          setIndex((previous) => Math.max(0, previous - 1))
-        }
-        disabled={index === 0}
-        className="rounded-xl border px-5 py-3 disabled:opacity-30"
-      >
-        ← {id ? "Sebelumnya" : "Previous"}
-      </button>
 
-      <button
-        onClick={() =>
-          setIndex((previous) =>
-            Math.min(characters.length - 1, previous + 1)
-          )
-        }
-        disabled={index === characters.length - 1}
+
+<button
+  onClick={nextCharacter}
+
+
         className="rounded-xl bg-[#a92335] px-5 py-3 font-bold text-white disabled:opacity-30"
       >
-        {id ? "Berikutnya →" : "Next →"}
-      </button>
+
+{index === characters.length - 1
+  ? (id ? "Selesai ✓" : "Finish ✓")
+  : (id ? "Berikutnya →" : "Next →")}
+
+              </button>
 
     </div>
 
