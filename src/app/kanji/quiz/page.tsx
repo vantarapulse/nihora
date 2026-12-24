@@ -25,6 +25,8 @@ type Question = {
   correctAnswer: string;
 };
 
+const LEVELS = ["N5", "N4", "N3", "N2", "N1"];
+
 export default function KanjiQuizPage() {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [current, setCurrent] = useState(0);
@@ -43,11 +45,12 @@ export default function KanjiQuizPage() {
 
   const scoreRef = useRef(0);
   const savedRef = useRef(false);
+  const savingRef = useRef(false);
 
   useEffect(() => {
     let active = true;
 
-    async function getUser() {
+    async function checkUser() {
       const { data, error } = await supabase.auth.getUser();
 
       if (!active) return;
@@ -60,7 +63,7 @@ export default function KanjiQuizPage() {
       setAuthChecked(true);
     }
 
-    getUser();
+    checkUser();
 
     return () => {
       active = false;
@@ -71,15 +74,15 @@ export default function KanjiQuizPage() {
     if (loading || finished || questions.length === 0) return;
 
     const timer = setInterval(() => {
-      setSeconds((prev) => {
-        if (prev <= 1) {
+      setSeconds((previous) => {
+        if (previous <= 1) {
           clearInterval(timer);
           setFinished(true);
           setShowExplanation(false);
           return 0;
         }
 
-        return prev - 1;
+        return previous - 1;
       });
     }, 1000);
 
@@ -92,7 +95,9 @@ export default function KanjiQuizPage() {
     setFinished(false);
     setSaved(false);
     savedRef.current = false;
+    savingRef.current = false;
     scoreRef.current = 0;
+
     setScore(0);
     setCurrent(0);
     setSelected("");
@@ -114,23 +119,41 @@ export default function KanjiQuizPage() {
     const allKanji = (data ?? []) as Kanji[];
 
     if (allKanji.length < 4) {
-      setError("Data Kanji level ini belum cukup. Minimal 4 Kanji diperlukan.");
+      setError(
+        `Data Kanji ${jlptLevel} belum cukup. Minimal 4 Kanji diperlukan.`
+      );
       setLoading(false);
       return;
     }
 
-    const shuffled = [...allKanji].sort(() => Math.random() - 0.5);
-    const selectedQuestions = shuffled.slice(0, Math.min(10, shuffled.length));
+    const shuffled = [...allKanji].sort(
+      () => Math.random() - 0.5
+    );
+
+    const selectedQuestions = shuffled.slice(
+      0,
+      Math.min(10, shuffled.length)
+    );
 
     const generated: Question[] = selectedQuestions.map((kanji) => {
-      const wrongAnswers = allKanji
-        .filter((item) => item.id !== kanji.id)
+      const wrongAnswers = [
+        ...new Set(
+          allKanji
+            .filter(
+              (item) =>
+                item.id !== kanji.id &&
+                item.meaning !== kanji.meaning
+            )
+            .map((item) => item.meaning)
+        ),
+      ]
         .sort(() => Math.random() - 0.5)
-        .slice(0, 3)
-        .map((item) => item.meaning);
+        .slice(0, 3);
 
-      const options = [kanji.meaning, ...wrongAnswers]
-        .sort(() => Math.random() - 0.5);
+      const options = [
+        kanji.meaning,
+        ...wrongAnswers,
+      ].sort(() => Math.random() - 0.5);
 
       return {
         kanji,
@@ -147,13 +170,12 @@ export default function KanjiQuizPage() {
     if (selected || finished || showExplanation) return;
 
     const question = questions[current];
+
     if (!question) return;
 
     setSelected(answer);
 
-    const correct = answer === question.correctAnswer;
-
-    if (correct) {
+    if (answer === question.correctAnswer) {
       scoreRef.current += 1;
       setScore(scoreRef.current);
     }
@@ -168,17 +190,23 @@ export default function KanjiQuizPage() {
       return;
     }
 
-    setCurrent((prev) => prev + 1);
+    setCurrent((previous) => previous + 1);
     setSelected("");
     setShowExplanation(false);
   }
 
   async function saveResult() {
-    if (savedRef.current || saving || !userId || questions.length === 0) {
+    if (
+      savedRef.current ||
+      savingRef.current ||
+      !userId ||
+      questions.length === 0
+    ) {
       return;
     }
 
     savedRef.current = true;
+    savingRef.current = true;
     setSaving(true);
     setError("");
 
@@ -199,14 +227,36 @@ export default function KanjiQuizPage() {
       setSaved(true);
     }
 
+    savingRef.current = false;
     setSaving(false);
   }
 
   useEffect(() => {
-    if (finished && questions.length > 0 && userId && !savedRef.current) {
+    if (
+      finished &&
+      questions.length > 0 &&
+      userId &&
+      !savedRef.current
+    ) {
       saveResult();
     }
   }, [finished, questions.length, userId]);
+
+  function resetQuiz() {
+    setQuestions([]);
+    setFinished(false);
+    setSaved(false);
+    savedRef.current = false;
+    savingRef.current = false;
+    scoreRef.current = 0;
+
+    setScore(0);
+    setCurrent(0);
+    setSelected("");
+    setShowExplanation(false);
+    setSeconds(600);
+    setError("");
+  }
 
   const percentage =
     questions.length > 0
@@ -215,11 +265,15 @@ export default function KanjiQuizPage() {
 
   const timeDisplay = `${Math.floor(seconds / 60)
     .toString()
-    .padStart(2, "0")}:${(seconds % 60).toString().padStart(2, "0")}`;
+    .padStart(2, "0")}:${(seconds % 60)
+    .toString()
+    .padStart(2, "0")}`;
+
+  const question = questions[current];
 
   if (!authChecked) {
     return (
-      <main className="min-h-screen flex items-center justify-center bg-slate-50">
+      <main className="flex min-h-screen items-center justify-center bg-slate-50">
         <p className="font-semibold text-indigo-600">
           Memeriksa sesi pengguna...
         </p>
@@ -229,7 +283,7 @@ export default function KanjiQuizPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen flex items-center justify-center bg-slate-50">
+      <main className="flex min-h-screen items-center justify-center bg-slate-50">
         <p className="font-semibold text-indigo-600">
           Memuat soal Kanji...
         </p>
@@ -237,76 +291,113 @@ export default function KanjiQuizPage() {
     );
   }
 
-  const question = questions[current];
-
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-8 text-slate-900">
       <div className="mx-auto max-w-2xl">
-        <Link href="/kanji" className="font-semibold text-indigo-600">
-          ← Kembali ke Kanji
+
+        <Link
+          href="/kanji"
+          className="font-semibold text-indigo-600"
+        >
+          ← Kembali ke Belajar Kanji
         </Link>
 
-        <header className="mt-6">
-          <p className="text-sm font-bold tracking-widest text-indigo-600">
-            NIHORA LEARNING
-          </p>
-          <h1 className="mt-2 text-3xl font-black">
-            Kanji Challenge
+        <header className="py-7">
+          <h1 className="text-3xl font-black text-slate-900">
+            Kanji Quiz
           </h1>
           <p className="mt-2 text-slate-500">
-            Uji dan tingkatkan pemahaman Kanji bahasa Jepang.
+            Uji pemahaman Kanji dan tingkatkan kemampuan JLPT kamu.
           </p>
         </header>
 
-        {!finished && questions.length === 0 && (
-          <section className="mt-8 rounded-3xl bg-white p-6 shadow-sm">
-            <h2 className="text-xl font-bold">Pilih Level JLPT</h2>
+        {error && (
+          <div className="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            {error}
+          </div>
+        )}
 
-            <select
-              value={jlptLevel}
-              onChange={(e) => setJlptLevel(e.target.value)}
-              className="mt-4 w-full rounded-xl border p-3"
-            >
-              {["N5", "N4", "N3", "N2", "N1"].map((level) => (
-                <option key={level} value={level}>
-                  JLPT {level}
-                </option>
+        {!questions.length && !finished && (
+          <section className="rounded-3xl bg-white p-6 shadow-sm">
+            <h2 className="text-xl font-bold">
+              Pilih Level JLPT
+            </h2>
+
+            <p className="mt-2 text-sm text-slate-500">
+              Pilih tingkat kesulitan Kanji yang ingin kamu latih.
+            </p>
+
+            <div className="mt-6 grid grid-cols-5 gap-2">
+              {LEVELS.map((level) => (
+                <button
+                  key={level}
+                  onClick={() => setJlptLevel(level)}
+                  className={`rounded-xl border-2 py-3 font-bold transition ${
+                    jlptLevel === level
+                      ? "border-indigo-600 bg-indigo-600 text-white"
+                      : "border-slate-200 bg-white text-slate-600 hover:border-indigo-400"
+                  }`}
+                >
+                  {level}
+                </button>
               ))}
-            </select>
+            </div>
+
+            <div className="mt-6 rounded-2xl bg-indigo-50 p-5">
+              <p className="font-bold text-indigo-800">
+                Informasi Kuis
+              </p>
+
+              <div className="mt-3 space-y-2 text-sm text-indigo-700">
+                <p>Jumlah soal: Maksimal 10 soal</p>
+                <p>Waktu pengerjaan: 10 menit</p>
+                <p>Jenis soal: Pilihan ganda</p>
+                <p>Pembahasan: Setelah menjawab</p>
+              </div>
+            </div>
+
+            {!userId && (
+              <p className="mt-4 text-sm text-amber-600">
+                Kamu bisa mengerjakan kuis, tetapi perlu login
+                untuk menyimpan hasil.
+              </p>
+            )}
 
             <button
               onClick={startQuiz}
-              className="mt-5 w-full rounded-xl bg-indigo-600 py-4 font-bold text-white hover:bg-indigo-700"
+              className="mt-6 w-full rounded-xl bg-indigo-600 py-4 font-bold text-white transition hover:bg-indigo-700"
             >
-              Mulai Kuis
+              Mulai Kuis {jlptLevel}
             </button>
-
-            {error && (
-              <p className="mt-4 text-sm text-red-600">{error}</p>
-            )}
-
-            {!userId && (
-              <p className="mt-3 text-sm text-amber-600">
-                Login diperlukan untuk menyimpan XP dan riwayat kuis.
-              </p>
-            )}
           </section>
         )}
 
-        {!finished && question && (
-          <section className="mt-8 rounded-3xl bg-white p-6 shadow-sm">
-            <div className="flex justify-between text-sm font-semibold">
-              <span>Soal {current + 1} / {questions.length}</span>
-              <span className={seconds <= 60 ? "text-red-600" : "text-indigo-600"}>
-                ⏱ {timeDisplay}
+        {questions.length > 0 && !finished && question && (
+          <section className="rounded-3xl bg-white p-6 shadow-sm">
+
+            <div className="flex items-center justify-between gap-3">
+              <span className="font-bold text-indigo-600">
+                Soal {current + 1} / {questions.length}
+              </span>
+
+              <span
+                className={`rounded-lg px-3 py-2 text-sm font-bold ${
+                  seconds <= 60
+                    ? "bg-red-100 text-red-600"
+                    : "bg-indigo-50 text-indigo-700"
+                }`}
+              >
+                Waktu: {timeDisplay}
               </span>
             </div>
 
-            <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100">
+            <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-100">
               <div
                 className="h-full rounded-full bg-indigo-600 transition-all"
                 style={{
-                  width: `${((current + 1) / questions.length) * 100}%`,
+                  width: `${
+                    ((current + 1) / questions.length) * 100
+                  }%`,
                 }}
               />
             </div>
@@ -324,14 +415,14 @@ export default function KanjiQuizPage() {
                 <div className="rounded-xl bg-slate-50 p-3">
                   <p className="text-slate-400">Onyomi</p>
                   <p className="mt-1 font-bold">
-                    {question.kanji.onyomi || "—"}
+                    {question.kanji.onyomi || "-"}
                   </p>
                 </div>
 
                 <div className="rounded-xl bg-slate-50 p-3">
                   <p className="text-slate-400">Kunyomi</p>
                   <p className="mt-1 font-bold">
-                    {question.kanji.kunyomi || "—"}
+                    {question.kanji.kunyomi || "-"}
                   </p>
                 </div>
               </div>
@@ -339,16 +430,23 @@ export default function KanjiQuizPage() {
 
             <div className="grid gap-3">
               {question.options.map((option, index) => {
-                const isCorrect = option === question.correctAnswer;
+                const isCorrect =
+                  option === question.correctAnswer;
                 const isSelected = selected === option;
 
                 let style =
                   "border-slate-200 bg-white hover:border-indigo-400";
 
                 if (selected && isCorrect) {
-                  style = "border-green-500 bg-green-50 text-green-700";
-                } else if (selected && isSelected && !isCorrect) {
-                  style = "border-red-500 bg-red-50 text-red-700";
+                  style =
+                    "border-green-500 bg-green-50 text-green-700";
+                } else if (
+                  selected &&
+                  isSelected &&
+                  !isCorrect
+                ) {
+                  style =
+                    "border-red-500 bg-red-50 text-red-700";
                 }
 
                 return (
@@ -366,25 +464,38 @@ export default function KanjiQuizPage() {
 
             {showExplanation && (
               <div className="mt-5 rounded-2xl bg-indigo-50 p-5">
-                <p className={`font-bold ${selected === question.correctAnswer ? "text-green-700" : "text-red-600"}`}>
+
+                <p
+                  className={`font-bold ${
+                    selected === question.correctAnswer
+                      ? "text-green-700"
+                      : "text-red-600"
+                  }`}
+                >
                   {selected === question.correctAnswer
-                    ? "✓ Jawaban benar!"
-                    : "✗ Jawaban belum tepat."}
+                    ? "Benar! Jawaban kamu tepat."
+                    : "Belum tepat. Mari pelajari jawabannya."}
                 </p>
 
                 <p className="mt-3 text-sm font-semibold text-indigo-800">
-                  {question.kanji.character} — {question.kanji.meaning}
+                  {question.kanji.character} -{" "}
+                  {question.kanji.meaning}
                 </p>
 
                 {question.kanji.vocabulary && (
-                  <div className="mt-3">
-                    <p className="text-sm font-bold">Kosakata</p>
+                  <div className="mt-4">
+                    <p className="text-sm font-bold">
+                      Kosakata
+                    </p>
+
                     <p className="mt-1 text-lg font-bold">
                       {question.kanji.vocabulary}
                     </p>
+
                     <p className="text-sm text-slate-600">
                       {question.kanji.vocabulary_reading || ""}
                     </p>
+
                     <p className="text-sm text-slate-600">
                       {question.kanji.vocabulary_meaning || ""}
                     </p>
@@ -392,11 +503,15 @@ export default function KanjiQuizPage() {
                 )}
 
                 {question.kanji.example_sentence && (
-                  <div className="mt-3 border-t border-indigo-200 pt-3">
-                    <p className="text-sm font-bold">Contoh kalimat</p>
+                  <div className="mt-4 border-t border-indigo-200 pt-4">
+                    <p className="text-sm font-bold">
+                      Contoh Kalimat
+                    </p>
+
                     <p className="mt-2 text-base">
                       {question.kanji.example_sentence}
                     </p>
+
                     <p className="mt-1 text-sm text-slate-600">
                       {question.kanji.sentence_meaning || ""}
                     </p>
@@ -409,7 +524,7 @@ export default function KanjiQuizPage() {
                 >
                   {current + 1 >= questions.length
                     ? "Lihat Hasil"
-                    : "Soal Berikutnya →"}
+                    : "Soal Berikutnya"}
                 </button>
               </div>
             )}
@@ -422,7 +537,7 @@ export default function KanjiQuizPage() {
         )}
 
         {finished && (
-          <section className="mt-8 rounded-3xl bg-white p-7 text-center shadow-sm">
+          <section className="mt-5 rounded-3xl bg-white p-7 text-center shadow-sm">
             <div className="text-5xl">🏆</div>
 
             <h2 className="mt-4 text-3xl font-black">
@@ -454,7 +569,9 @@ export default function KanjiQuizPage() {
             )}
 
             {error && (
-              <p className="mt-4 text-sm text-red-600">{error}</p>
+              <p className="mt-4 text-sm text-red-600">
+                {error}
+              </p>
             )}
 
             {!userId && (
@@ -465,25 +582,13 @@ export default function KanjiQuizPage() {
 
             {saved && (
               <p className="mt-4 font-semibold text-green-600">
-                ✓ Hasil berhasil disimpan!
+                Hasil berhasil disimpan!
               </p>
             )}
 
             <button
-              onClick={() => {
-                setQuestions([]);
-                setFinished(false);
-                setSaved(false);
-                savedRef.current = false;
-                scoreRef.current = 0;
-                setScore(0);
-                setCurrent(0);
-                setSelected("");
-                setShowExplanation(false);
-                setSeconds(600);
-                setError("");
-              }}
-              className="mt-7 w-full rounded-xl bg-indigo-600 py-4 font-bold text-white"
+              onClick={resetQuiz}
+              className="mt-7 w-full rounded-xl bg-indigo-600 py-4 font-bold text-white hover:bg-indigo-700"
             >
               Main Lagi
             </button>
@@ -503,6 +608,7 @@ export default function KanjiQuizPage() {
             </Link>
           </section>
         )}
+
       </div>
     </main>
   );
