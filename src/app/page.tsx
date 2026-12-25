@@ -43,28 +43,28 @@ const initialLearningStats: LearningStats = {
 
 const courseStyles = {
   hiragana: {
-    icon: "あ",
+    icon: "πüé",
     shell: "from-pink-100 to-rose-50",
     iconBg: "bg-pink-500",
     bar: "bg-pink-500",
     tag: "bg-pink-100 text-pink-700",
   },
   katakana: {
-    icon: "ア",
+    icon: "πéó",
     shell: "from-orange-100 to-amber-50",
     iconBg: "bg-orange-500",
     bar: "bg-orange-500",
     tag: "bg-orange-100 text-orange-700",
   },
   kanji: {
-    icon: "漢",
+    icon: "µ╝ó",
     shell: "from-sky-100 to-blue-50",
     iconBg: "bg-sky-500",
     bar: "bg-sky-500",
     tag: "bg-sky-100 text-sky-700",
   },
   grammar: {
-    icon: "文",
+    icon: "µûç",
     shell: "from-violet-100 to-purple-50",
     iconBg: "bg-violet-500",
     bar: "bg-violet-500",
@@ -469,7 +469,7 @@ export default function Home() {
                   href="/hiragana"
                   className="rounded-xl bg-yellow-300 px-5 py-3 text-sm font-extrabold text-violet-950 shadow-lg shadow-violet-950/10 transition hover:-translate-y-0.5 hover:bg-yellow-200"
                 >
-                  {id ? "Mulai Belajar" : "Start Learning"} <span aria-hidden="true">→</span>
+                  {id ? "Mulai Belajar" : "Start Learning"} <span aria-hidden="true">ΓåÆ</span>
                 </Link>
                 <Link
                   href="/quiz"
@@ -489,16 +489,16 @@ export default function Home() {
                   </span>
                 </div>
                 <div className="py-7 text-center">
-                  <div className="text-7xl font-black leading-none">日本語</div>
+                  <div className="text-7xl font-black leading-none">µùÑµ£¼Φ¬₧</div>
                   <p className="mt-3 text-sm font-semibold text-white/85">
                     {id ? "Bahasa Jepang dimulai dari sini" : "Your Japanese journey starts here"}
                   </p>
                 </div>
                 <div className="grid grid-cols-3 gap-2">
                   {[
-                    ["あ", "HIRA"],
-                    ["ア", "KATA"],
-                    ["漢", "KANJI"],
+                    ["πüé", "HIRA"],
+                    ["πéó", "KATA"],
+                    ["µ╝ó", "KANJI"],
                   ].map(([symbol, label]) => (
                     <div key={label} className="rounded-xl bg-white/15 py-3 text-center">
                       <div className="text-2xl font-black">{symbol}</div>
@@ -523,7 +523,7 @@ export default function Home() {
               </h2>
             </div>
             <span className="rounded-full bg-white px-3 py-1.5 text-xs font-bold text-slate-500 shadow-sm ring-1 ring-slate-100">
-              {id ? "Terus bertumbuh ✨" : "Keep growing ✨"}
+              {id ? "Terus bertumbuh Γ£¿" : "Keep growing Γ£¿"}
             </span>
           </div>
 
@@ -531,7 +531,7 @@ export default function Home() {
             <div className="rounded-2xl border border-pink-100 bg-gradient-to-br from-pink-50 to-white p-5 shadow-sm">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-semibold text-slate-600">{id ? "Hari aktif belajar" : "Study activity days"}</span>
-                <span className="grid h-10 w-10 place-items-center rounded-xl bg-pink-100 text-xl">📅</span>
+                <span className="grid h-10 w-10 place-items-center rounded-xl bg-pink-100 text-xl">≡ƒôà</span>
               </div>
               <p className="mt-4 text-3xl font-black text-pink-600">{loading ? "..." : studyDays}</p>
               <p className="mt-1 text-xs text-slate-500">{id ? "Hari dengan kuis tersimpan" : "Days with saved quizzes"}</p>
@@ -540,7 +540,7 @@ export default function Home() {
             <div className="rounded-2xl border border-sky-100 bg-gradient-to-br from-sky-50 to-white p-5 shadow-sm">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-semibold text-slate-600">{id ? "Kuis diselesaikan" : "Quizzes completed"}</span>
-                <span className="grid h-10 w-10 place-items-center rounded-xl bg-sky-100 text-xl">📝</span>
+                <span className="grid h-10 w-10 place-items-center rounded-xl bg-sky-100 text-xl">≡ƒô¥</span>
               </div>
               <p className="mt-4 text-3xl font-black text-sky-600">{loading ? "..." : totalQuizzes}</p>
               <p className="mt-1 text-xs text-slate-500">{id ? "Riwayat 10 kuis terakhir" : "Latest 10 quiz records"}</p>
@@ -549,7 +549,7 @@ export default function Home() {
             <div className="rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-5 shadow-sm">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-semibold text-slate-600">{id ? "Rata-rata nilai" : "Average score"}</span>
-                <span className="grid h-10 w-10 place-items-center rounded-xl bg-amber-100 text-xl">⭐</span>
+                <span className="grid h-10 w-10 place-items-center rounded-xl bg-amber-100 text-xl">Γ¡É</span>
               </div>
               <p className="mt-4 text-3xl font-black text-amber-600">{loading ? "..." : `${averageScore}%`}</p>
               <p className="mt-1 text-xs text-slate-500">{id ? "Dari kuis yang tercatat" : "Across recorded quizzes"}</p>
@@ -573,7 +573,7 @@ export default function Home() {
             <div className="rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 p-5 text-white shadow-lg shadow-violet-200">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-bold text-white/85">Total XP</span>
-                <span className="text-2xl">⚡</span>
+                <span className="text-2xl">ΓÜí</span>
               </div>
               <p className="mt-4 text-3xl font-black">{gamificationLoading ? "..." : learningStats.total_xp.toLocaleString()}</p>
               <p className="mt-1 text-xs text-white/75">{id ? "Total poin pengalaman" : "Total experience points"}</p>
@@ -582,7 +582,7 @@ export default function Home() {
             <div className="rounded-2xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white p-5 shadow-sm">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-bold text-slate-600">Daily Streak</span>
-                <span className="text-2xl">🔥</span>
+                <span className="text-2xl">≡ƒöÑ</span>
               </div>
               <p className="mt-4 text-3xl font-black text-orange-500">
                 {gamificationLoading ? "..." : learningStats.current_streak}
@@ -594,7 +594,7 @@ export default function Home() {
             <div className="rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-5 shadow-sm">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-bold text-slate-600">{id ? "Rekor streak" : "Longest streak"}</span>
-                <span className="text-2xl">🏆</span>
+                <span className="text-2xl">≡ƒÅå</span>
               </div>
               <p className="mt-4 text-3xl font-black text-amber-600">{gamificationLoading ? "..." : learningStats.longest_streak}</p>
               <p className="mt-1 text-xs text-slate-500">{id ? "Rekor hari belajar" : "Personal study record"}</p>
@@ -603,7 +603,7 @@ export default function Home() {
             <div className="rounded-2xl border border-teal-100 bg-gradient-to-br from-teal-50 to-white p-5 shadow-sm">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-bold text-slate-600">NIHORA Level</span>
-                <span className="text-2xl">🎖️</span>
+                <span className="text-2xl">≡ƒÄû∩╕Å</span>
               </div>
               <p className="mt-4 text-3xl font-black text-teal-600">{gamificationLoading ? "..." : `LV. ${currentLevel}`}</p>
               <p className="mt-1 text-xs text-slate-500">{id ? "Level pembelajaranmu" : "Your learning level"}</p>
@@ -692,7 +692,7 @@ export default function Home() {
                   </div>
 
                   <Link href={course.href} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-extrabold text-slate-800 shadow-sm transition hover:shadow-md">
-                    {id ? "Pelajari sekarang" : "Study now"} <span aria-hidden="true">→</span>
+                    {id ? "Pelajari sekarang" : "Study now"} <span aria-hidden="true">ΓåÆ</span>
                   </Link>
                 </article>
               );
@@ -725,7 +725,7 @@ export default function Home() {
             <h2 className="mt-2 text-2xl font-black">{id ? "Ujian JLPT N5" : "JLPT N5 Examination"}</h2>
             <p className="mt-2 max-w-md text-sm leading-6 text-white/85">{id ? "Uji kemampuan bahasa Jepang dan lihat hasil belajarmu." : "Test your Japanese skills and review your results."}</p>
             <Link href="/quiz" className="mt-5 inline-flex rounded-xl bg-white px-5 py-3 text-sm font-extrabold text-pink-700 transition hover:bg-pink-50">
-              {id ? "Mulai kuis" : "Start quiz"} →
+              {id ? "Mulai kuis" : "Start quiz"} ΓåÆ
             </Link>
           </div>
 
@@ -734,7 +734,7 @@ export default function Home() {
             <h2 className="mt-2 text-2xl font-black">{id ? "Ujian Kanji" : "Kanji Examination"}</h2>
             <p className="mt-2 max-w-md text-sm leading-6 text-white/85">{id ? "Uji kemampuan membaca dan memahami karakter Kanji Jepang." : "Test your Japanese Kanji reading and understanding skills."}</p>
             <Link href="/kanji/quiz" className="mt-5 inline-flex rounded-xl bg-white px-5 py-3 text-sm font-extrabold text-indigo-700 transition hover:bg-indigo-50">
-              {id ? "Mulai kuis Kanji" : "Start Kanji quiz"} →
+              {id ? "Mulai kuis Kanji" : "Start Kanji quiz"} ΓåÆ
             </Link>
           </div>
         </section>
@@ -747,7 +747,7 @@ export default function Home() {
               <h2 className="mt-1 text-xl font-black text-slate-900">{id ? "Riwayat hasil kuis" : "Quiz history"}</h2>
               <p className="mt-1 text-sm text-slate-500">{id ? "Pantau hasil ujian yang sudah kamu selesaikan." : "Track your completed examination results."}</p>
             </div>
-            <Link href="/quiz" className="text-sm font-extrabold text-violet-700 hover:text-pink-600">{id ? "Buka kuis" : "Open quiz"} →</Link>
+            <Link href="/quiz" className="text-sm font-extrabold text-violet-700 hover:text-pink-600">{id ? "Buka kuis" : "Open quiz"} ΓåÆ</Link>
           </div>
 
           {!userEmail ? (
@@ -800,7 +800,7 @@ export default function Home() {
         </section>
 
         <footer className="py-10 text-center text-xs font-medium text-slate-400">
-          © 2026 NIHORA. {id ? "Belajar Jepang dengan lebih baik." : "Learn Japanese better."}
+          ┬⌐ 2026 NIHORA. {id ? "Belajar Jepang dengan lebih baik." : "Learn Japanese better."}
         </footer>
       </div>
     </main>

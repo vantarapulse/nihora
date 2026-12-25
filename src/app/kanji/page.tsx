@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -19,6 +19,22 @@ type Kanji = {
 };
 
 const levels = ["SEMUA", "N5", "N4", "N3", "N2", "N1"];
+
+function speakJapanese(text: string) {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+    alert("Browser tidak mendukung audio.");
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "ja-JP";
+  utterance.rate = 0.85;
+  utterance.pitch = 1;
+
+  window.speechSynthesis.speak(utterance);
+}
 
 export default function KanjiPage() {
   const [kanjiList, setKanjiList] = useState<Kanji[]>([]);
@@ -250,6 +266,13 @@ export default function KanjiPage() {
                     <h3 className="text-7xl font-black text-indigo-700 transition group-hover:scale-110">
                       {item.character}
                     </h3>
+                    <button
+                      type="button"
+                      onClick={() => speakJapanese(item.character)}
+                      className="mt-3 rounded-full bg-indigo-600 px-4 py-2 text-sm font-bold text-white hover:bg-indigo-700"
+                    >
+                      🔊 Dengarkan Kanji
+                    </button>
                     <p className="mt-3 text-xl font-black text-slate-800">
                       {item.meaning}
                     </p>
@@ -265,6 +288,15 @@ export default function KanjiPage() {
                       <p className="mt-1 font-bold text-indigo-800">
                         {item.onyomi || "-"}
                       </p>
+                      {item.onyomi && (
+                        <button
+                          type="button"
+                          onClick={() => speakJapanese(item.onyomi!)}
+                          className="mt-2 rounded-lg bg-indigo-600 px-3 py-1 text-xs font-bold text-white"
+                        >
+                          🔊 Audio
+                        </button>
+                      )}
                     </div>
 
                     <div className="rounded-xl bg-pink-50 p-3">
@@ -274,6 +306,15 @@ export default function KanjiPage() {
                       <p className="mt-1 font-bold text-pink-800">
                         {item.kunyomi || "-"}
                       </p>
+                      {item.kunyomi && (
+                        <button
+                          type="button"
+                          onClick={() => speakJapanese(item.kunyomi!)}
+                          className="mt-2 rounded-lg bg-pink-600 px-3 py-1 text-xs font-bold text-white"
+                        >
+                          🔊 Audio
+                        </button>
+                      )}
                     </div>
                   </div>
 
@@ -285,9 +326,18 @@ export default function KanjiPage() {
                       {item.vocabulary || "-"}
                     </p>
                     {item.vocabulary_reading && (
-                      <p className="mt-1 text-sm font-semibold text-slate-500">
-                        {item.vocabulary_reading}
-                      </p>
+                      <>
+                        <p className="mt-1 text-sm font-semibold text-slate-500">
+                          {item.vocabulary_reading}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => speakJapanese(item.vocabulary_reading!)}
+                          className="mt-2 rounded-lg bg-indigo-600 px-3 py-1 text-xs font-bold text-white"
+                        >
+                          🔊 Dengarkan Kosakata
+                        </button>
+                      </>
                     )}
                     {item.vocabulary_meaning && (
                       <p className="mt-2 text-sm text-slate-600">
@@ -304,6 +354,13 @@ export default function KanjiPage() {
                       <p className="mt-2 text-base font-bold leading-relaxed text-emerald-900">
                         {item.example_sentence}
                       </p>
+                      <button
+                        type="button"
+                        onClick={() => speakJapanese(item.example_sentence!)}
+                        className="mt-3 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white"
+                      >
+                        🔊 Dengarkan Kalimat
+                      </button>
                       {item.sentence_meaning && (
                         <p className="mt-2 border-t border-emerald-100 pt-2 text-sm leading-relaxed text-emerald-700">
                           {item.sentence_meaning}
