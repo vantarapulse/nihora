@@ -1,0 +1,659 @@
+﻿            </section>
+
+            <section className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
+                <p className="text-sm text-slate-400">
+                  ðŸ”¥ Current Streak
+                </p>
+                <p className="mt-2 text-4xl font-bold text-orange-400">
+                  {learning.current_streak} hari
+                </p>
+                <p className="mt-2 text-xs text-slate-500">
+                  Konsistensi belajar saat ini
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
+                <p className="text-sm text-slate-400">
+                  ðŸ… Longest Streak
+                </p>
+                <p className="mt-2 text-4xl font-bold text-cyan-400">
+                  {learning.longest_streak} hari
+                </p>
+                <p className="mt-2 text-xs text-slate-500">
+                  Rekor belajar terlama
+                </p>
+              </div>
+            </section>
+
+            <section className="mb-6 rounded-2xl border border-slate-800 bg-slate-900 p-6">
+              <div className="mb-6">
+                <h2 className="text-xl font-bold">
+                  Progress Pembelajaran
+                </h2>
+
+                <p className="mt-1 text-sm text-slate-400">
+                  Perkembangan setiap kategori materi.
+                </p>
+              </div>
+
+              <div className="mb-6 rounded-xl bg-slate-800 p-4">
+                <div className="flex justify-between text-sm">
+                  <span className="text-slate-300">
+                    Total Materi Selesai
+                  </span>
+
+                  <span className="font-bold text-cyan-400">
+                    {totalCompletedCourses}/{totalCourseContent}
+                  </span>
+                </div>
+
+                <div className="mt-3 h-3 overflow-hidden rounded-full bg-slate-700">
+                  <div
+                    className="h-full rounded-full bg-cyan-400 transition-all"
+                    style={{
+                      width: `${
+                        totalCourseContent > 0
+                          ? Math.min(
+                              100,
+                              (totalCompletedCourses /
+                                totalCourseContent) *
+                                100
+                            )
+                          : 0
+                      }%`,
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-6">
+                {courses.map((course) => {
+                  const percentage =
+                    course.total > 0
+                      ? Math.min(
+                          100,
+                          Math.round(
+                            (course.completed / course.total) * 100
+                          )
+                        )
+                      : 0;
+
+                  return (
+                    <div key={course.name}>
+                      <div className="mb-2 flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <span className="text-2xl">
+                            {course.icon}
+                          </span>
+
+                          <span className="font-semibold">
+                            {course.name}
+                          </span>
+                        </div>
+
+                        <span className="text-sm text-slate-400">
+                          {course.completed}/{course.total} ({percentage}%)
+                        </span>
+                      </div>
+
+                      <div className="h-3 overflow-hidden rounded-full bg-slate-800">
+                        <div
+                          className="h-full rounded-full bg-cyan-500 transition-all"
+                          style={{
+                            width: `${percentage}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+
+            <section className="mb-6 rounded-2xl border border-slate-800 bg-slate-900 p-6">
+              <div className="mb-6">
+                <h2 className="text-xl font-bold">
+                  Aktivitas Belajar
+                </h2>
+
+                <p className="mt-1 text-sm text-slate-400">
+                  Waktu belajar tujuh hari terakhir.
+                </p>
+              </div>
+
+              <div className="flex h-48 items-end justify-between gap-3">
+                {lastSevenDays.map((day) => (
+                  <div
+                    key={day.key}
+                    className="flex h-full flex-1 flex-col items-center justify-end gap-2"
+                  >
+                    <span className="text-xs text-slate-400">
+                      {day.minutes}m
+                    </span>
+
+                    <div className="flex h-32 w-full max-w-12 items-end">
+                      <div
+                        className="w-full rounded-t-lg bg-cyan-500 transition-all"
+                        style={{
+                          height: `${
+                            day.minutes > 0
+                              ? Math.max(
+                                  5,
+                                  (day.minutes / maxMinutes) * 100
+                                )
+                              : 0
+                          }%`,
+                        }}
+                      />
+                    </div>
+
+                    <span className="text-xs text-slate-400">
+                      {day.label}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section className="mb-6 rounded-2xl border border-slate-800 bg-slate-900 p-6">
+              <div className="mb-6">
+                <h2 className="text-xl font-bold">
+                  Grafik Perkembangan Nilai
+                </h2>
+
+                <p className="mt-1 text-sm text-slate-400">
+                  Sepuluh hasil ujian terakhir.
+                </p>
+              </div>
+
+              {recentQuizzes.length === 0 ? (
+                <p className="py-8 text-center text-slate-400">
+                  Belum ada data nilai untuk ditampilkan.
+                </p>
+              ) : (
+                <div className="flex h-48 items-end gap-3 overflow-x-auto pb-2">
+                  {recentQuizzes.map((quiz) => {
+                    const percentage =
+                      quiz.total_questions > 0
+                        ? Math.round(
+                            (quiz.score / quiz.total_questions) * 100
+                          )
+                        : 0;
+
+                    return (
+                      <div
+                        key={quiz.id}
+                        className="flex h-full min-w-12 flex-1 flex-col items-center justify-end gap-2"
+                      >
+                        <span className="text-xs font-semibold text-cyan-400">
+                          {percentage}%
+                        </span>
+
+                        <div className="flex h-32 w-full items-end">
+                          <div
+                            className={`w-full rounded-t-lg transition-all ${
+                              percentage >= 80
+                                ? "bg-emerald-500"
+                                : percentage >= 60
+                                  ? "bg-yellow-500"
+                                  : "bg-cyan-500"
+                            }`}
+                            style={{
+                              height: `${Math.max(percentage, 3)}%`,
+                            }}
+                          />
+                        </div>
+
+                        <span className="text-xs text-slate-400">
+                          {formatDate(quiz.completed_at)}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+
+            <section className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-xl font-bold">
+                    Riwayat Kuis
+                  </h2>
+
+                  <p className="mt-1 text-sm text-slate-400">
+                    Sepuluh hasil ujian terbaru.
+                  </p>
+                </div>
+
+                <Link
+                  href="/history"
+                  className="text-sm font-semibold text-cyan-400 hover:underline"
+                >
+                  Lihat Semua â†’
+                </Link>
+              </div>
+
+              {quizzes.length === 0 ? (
+                <div className="py-8 text-center">
+                  <p className="text-slate-400">
+                    Belum ada riwayat kuis.
+                  </p>
+
+                  <Link
+                    href="/quiz"
+                    className="mt-4 inline-block text-cyan-400 hover:underline"
+                  >
+                    Mulai kuis pertama â†’
+                  </Link>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-sm">
+                    <thead>
+                      <tr className="border-b border-slate-700 text-slate-400">
+                        <th className="py-3 pr-4">Tanggal</th>
+                        <th className="py-3 pr-4">Level</th>
+                        <th className="py-3 pr-4">Jenis</th>
+                        <th className="py-3 pr-4">Nilai</th>
+                        <th className="py-3">Hasil</th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      {quizzes.slice(0, 10).map((quiz) => {
+                        const percentage =
+                          quiz.total_questions > 0
+                            ? Math.round(
+                                (quiz.score / quiz.total_questions) * 100
+                              )
+                            : 0;
+
+                        return (
+                          <tr
+                            key={quiz.id}
+                            className="border-b border-slate-800 last:border-0"
+                          >
+                            <td className="whitespace-nowrap py-4 pr-4 text-slate-300">
+                              {formatDate(quiz.completed_at)}
+                            </td>
+
+                            <td className="py-4 pr-4 font-semibold text-cyan-400">
+                              {quiz.jlpt_level}
+                            </td>
+
+                            <td className="py-4 pr-4 text-slate-300">
+                              {quiz.quiz_type || "practice"}
+                            </td>
+
+                            <td className="whitespace-nowrap py-4 pr-4 text-slate-300">
+                              {quiz.score}/{quiz.total_questions}
+                            </td>
+
+                            <td className="py-4">
+                              <span
+                                className={`rounded-lg px-3 py-1 font-semibold ${
+                                  percentage >= 80
+                                    ? "bg-emerald-500/15 text-emerald-400"
+                                    : percentage >= 60
+                                      ? "bg-yellow-500/15 text-yellow-400"
+                                      : "bg-red-500/15 text-red-400"
+                                }`}
+                              >
+                                {percentage}%
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+
+            <div className="mt-8 flex flex-wrap justify-center gap-4">
+              <Link
+                href="/quiz"
+                className="rounded-xl bg-cyan-500 px-7 py-3 font-semibold text-slate-950 transition hover:bg-cyan-400"
+              >
+                Kerjakan Kuis â†’
+              </Link>
+
+              <Link
+                href="/"
+                className="rounded-xl border border-slate-700 px-7 py-3 font-semibold transition hover:bg-slate-800"
+              >
+                Dashboard
+              </Link>
+            </div>
+          </>
+        )}
+      </div>
+    </main>
+  );
+}
+
+
+
+==================================================
+FILE: C:\Projects\nihora\src\app\supabase-test\page.tsx
+==================================================
+
+"use client";
+
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
+
+export default function SupabaseTestPage() {
+  const [status, setStatus] = useState("Memeriksa koneksi...");
+
+  useEffect(() => {
+    async function checkConnection() {
+      const { error } = await supabase
+        .from("nihora_test")
+        .select("*")
+        .limit(1);
+
+      if (error && error.code === "42P01") {
+        setStatus("Koneksi berhasil! Tabel tes belum dibuat.");
+      } else if (error) {
+        setStatus("Koneksi terhubung, tetapi ada masalah: " + error.message);
+      } else {
+        setStatus("Koneksi Supabase berhasil!");
+      }
+    }
+
+    checkConnection();
+  }, []);
+
+  return (
+    <main className="min-h-screen flex flex-col items-center justify-center p-6">
+      <h1 className="text-3xl font-bold">NIHORA</h1>
+      <p className="mt-4">Tes Koneksi Supabase</p>
+      <p className="mt-3 font-semibold">{status}</p>
+    </main>
+  );
+}
+
+
+
+==================================================
+FILE: C:\Projects\nihora\src\lib\progress.ts
+==================================================
+
+import { supabase } from "@/lib/supabase";
+
+// ==========================================
+// RECORD DAILY STUDY ACTIVITY
+// ==========================================
+
+export async function recordStudyActivity(minutes = 1) {
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+
+  if (userError || !user) {
+    return {
+      success: false,
+      message: "User not logged in",
+    };
+  }
+
+  const today = new Date().toLocaleDateString("en-CA");
+
+  const { data: existing } = await supabase
+    .from("study_activity")
+    .select("minutes_studied")
+    .eq("user_id", user.id)
+    .eq("activity_date", today)
+    .maybeSingle();
+
+  const totalMinutes =
+    (existing?.minutes_studied || 0) + minutes;
+
+  const { error } = await supabase
+    .from("study_activity")
+    .upsert(
+      {
+        user_id: user.id,
+        activity_date: today,
+        minutes_studied: totalMinutes,
+      },
+      {
+        onConflict: "user_id,activity_date",
+      }
+    );
+
+  if (error) {
+    console.error("Study activity error:", error.message);
+
+    return {
+      success: false,
+      message: error.message,
+    };
+  }
+
+  return { success: true };
+}
+
+// ==========================================
+// AWARD XP
+// ==========================================
+
+export async function awardLearningXP(xp: number) {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return {
+      success: false,
+      message: "User not logged in",
+    };
+  }
+
+  const { data, error } = await supabase.rpc(
+    "add_learning_xp",
+    {
+      p_xp: xp,
+    }
+  );
+
+  if (error) {
+    console.error("XP error:", error.message);
+
+    return {
+      success: false,
+      message: error.message,
+    };
+  }
+
+  return {
+    success: true,
+    data: data?.[0] || null,
+  };
+}
+
+// ==========================================
+// RECORD COMPLETED LESSON
+// ==========================================
+
+export async function recordLessonProgress(
+  course: string,
+  lessonKey: string
+) {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return {
+      success: false,
+      message: "User not logged in",
+    };
+  }
+
+  // Check previous lesson status
+  const { data: previous } = await supabase
+    .from("lesson_progress")
+    .select("completed")
+    .eq("user_id", user.id)
+    .eq("course", course)
+    .eq("lesson_key", lessonKey)
+    .maybeSingle();
+
+  const alreadyCompleted = previous?.completed === true;
+
+  // Save lesson progress
+  const { error } = await supabase
+    .from("lesson_progress")
+    .upsert(
+      {
+        user_id: user.id,
+        course,
+        lesson_key: lessonKey,
+        completed: true,
+        completed_at: new Date().toISOString(),
+      },
+      {
+        onConflict: "user_id,course,lesson_key",
+      }
+    );
+
+  if (error) {
+    console.error("Lesson progress error:", error.message);
+
+    return {
+      success: false,
+      message: error.message,
+    };
+  }
+
+  // Award XP only once
+  let xpAwarded = 0;
+
+  if (!alreadyCompleted) {
+    const xpResult = await awardLearningXP(20);
+
+    if (xpResult.success) {
+      xpAwarded = 20;
+    } else {
+      console.error("Lesson XP could not be awarded");
+    }
+  }
+
+  await recordStudyActivity(1);
+
+  return {
+    success: true,
+    xpAwarded,
+    message: alreadyCompleted
+      ? "Lesson already completed"
+      : "Lesson completed",
+  };
+}
+
+// ==========================================
+// RECORD MASTERED VOCABULARY
+// ==========================================
+
+export async function recordVocabulary(
+  word: string,
+  reading: string,
+  meaning: string,
+  jlptLevel = "N5"
+) {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return {
+      success: false,
+      message: "User not logged in",
+    };
+  }
+
+  // Check whether vocabulary was already mastered
+  const { data: previous } = await supabase
+    .from("vocabulary_progress")
+    .select("mastered")
+    .eq("user_id", user.id)
+    .eq("word", word)
+    .maybeSingle();
+
+  const alreadyMastered = previous?.mastered === true;
+
+  // Save vocabulary progress
+  const { error } = await supabase
+    .from("vocabulary_progress")
+    .upsert(
+      {
+        user_id: user.id,
+        word,
+        reading,
+        meaning,
+        jlpt_level: jlptLevel,
+        mastered: true,
+      },
+      {
+        onConflict: "user_id,word",
+      }
+    );
+
+  if (error) {
+    console.error("Vocabulary progress error:", error.message);
+
+    return {
+      success: false,
+      message: error.message,
+    };
+  }
+
+  let xpAwarded = 0;
+
+  if (!alreadyMastered) {
+    const xpResult = await awardLearningXP(5);
+
+    if (xpResult.success) {
+      xpAwarded = 5;
+    } else {
+      console.error("Vocabulary XP could not be awarded");
+    }
+  }
+
+  await recordStudyActivity(1);
+
+  return {
+    success: true,
+    xpAwarded,
+  };
+}
+
+
+
+==================================================
+FILE: C:\Projects\nihora\src\lib\supabase.ts
+==================================================
+
+import { createClient } from "@supabase/supabase-js";
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+
+export const supabase = createClient(
+  supabaseUrl,
+  supabaseKey,
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+      storage: typeof window !== "undefined" ? window.localStorage : undefined,
+    },
+  }
+);
+

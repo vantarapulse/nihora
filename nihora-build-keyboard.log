@@ -1,0 +1,42 @@
+
+> nihora@0.1.0 build
+> next build
+
+▲ Next.js 16.5.3 (Turbopack)
+- Environments: .env.local
+✓ Running next.config.ts took 130ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 1996ms
+  Running TypeScript ...
+  Finished TypeScript in 5.4s ...
+  Collecting page data using 11 workers ...
+  Generating static pages using 11 workers (0/19) ...
+  Generating static pages using 11 workers (4/19) 
+  Generating static pages using 11 workers (9/19) 
+  Generating static pages using 11 workers (14/19) 
+✓ Generating static pages using 11 workers (19/19) in 1083ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /grammar
+├ ○ /hiragana
+├ ○ /history
+├ ○ /kanji
+├ ○ /kanji/learn
+├ ○ /kanji/quiz
+├ ○ /katakana
+├ ○ /keyboard
+├ ○ /keyboard-ime
+├ ○ /listening
+├ ○ /login
+├ ○ /quiz
+├ ○ /quiz/exam
+├ ○ /statistics
+└ ○ /supabase-test
+
+
+○  (Static)  prerendered as static content
+

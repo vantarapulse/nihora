@@ -664,6 +664,102 @@ export default function Home() {
           </div>
         </section>
 
+        {/* JAPANESE INPUT TOOLS */}
+        <section className="mt-10">
+          <div className="mb-5">
+            <p className="text-xs font-black tracking-[0.2em] text-violet-600">
+              JAPANESE INPUT TOOLS
+            </p>
+            <h2 className="mt-1 text-2xl font-black text-slate-900">
+              {id ? "Peralatan mengetik bahasa Jepang" : "Japanese typing tools"}
+            </h2>
+            <p className="mt-1 text-sm text-slate-500">
+              {id
+                ? "Latih kemampuan mengetik Hiragana, Katakana, Romaji, dan Kanji."
+                : "Practice typing Hiragana, Katakana, Romaji, and Kanji."}
+            </p>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2">
+
+            {/* JAPANESE KEYBOARD */}
+            <article className="group overflow-hidden rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 via-white to-pink-50 p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg">
+              <div className="flex items-start justify-between gap-3">
+                <div className="grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-violet-600 to-purple-500 text-3xl font-black text-white shadow-md">
+                  あ
+                </div>
+                <span className="rounded-full bg-green-100 px-3 py-1 text-[10px] font-black text-green-700">
+                  AVAILABLE
+                </span>
+              </div>
+
+              <h3 className="mt-5 text-xl font-black text-slate-900">
+                Japanese Keyboard
+              </h3>
+
+              <p className="mt-2 text-sm leading-6 text-slate-600">
+                {id
+                  ? "Keyboard virtual untuk berlatih mengetik Hiragana dan Katakana, mengubah Romaji, serta menggunakan karakter Jepang."
+                  : "A virtual keyboard to practice Hiragana, Katakana, Romaji conversion, and Japanese characters."}
+              </p>
+
+              <div className="mt-4 flex flex-wrap gap-2">
+                {["Hiragana", "Katakana", "Romaji"].map((item) => (
+                  <span key={item} className="rounded-lg bg-violet-100 px-3 py-1.5 text-xs font-bold text-violet-700">
+                    {item}
+                  </span>
+                ))}
+              </div>
+
+              <Link
+                href="/keyboard"
+                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-violet-600 px-5 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-violet-700"
+              >
+                {id ? "Buka Japanese Keyboard" : "Open Japanese Keyboard"}
+                <span aria-hidden="true">→</span>
+              </Link>
+            </article>
+
+            {/* JAPANESE IME */}
+            <article className="group overflow-hidden rounded-2xl border border-sky-100 bg-gradient-to-br from-sky-50 via-white to-indigo-50 p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg">
+              <div className="flex items-start justify-between gap-3">
+                <div className="grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-sky-600 to-indigo-500 text-2xl font-black text-white shadow-md">
+                  日本
+                </div>
+                <span className="rounded-full bg-green-100 px-3 py-1 text-[10px] font-black text-green-700">
+                  AVAILABLE
+                </span>
+              </div>
+
+              <h3 className="mt-5 text-xl font-black text-slate-900">
+                Japanese IME
+              </h3>
+
+              <p className="mt-2 text-sm leading-6 text-slate-600">
+                {id
+                  ? "Simulasi Japanese Input Method Editor untuk mengetik Romaji dan mengubahnya menjadi tulisan Jepang."
+                  : "A Japanese Input Method Editor simulation to type Romaji and convert it into Japanese writing."}
+              </p>
+
+              <div className="mt-4 flex flex-wrap gap-2">
+                {["Romaji Input", "Hiragana", "Kanji"].map((item) => (
+                  <span key={item} className="rounded-lg bg-sky-100 px-3 py-1.5 text-xs font-bold text-sky-700">
+                    {item}
+                  </span>
+                ))}
+              </div>
+
+              <Link
+                href="/keyboard-ime"
+                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-5 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-sky-700"
+              >
+                {id ? "Buka Japanese IME" : "Open Japanese IME"}
+                <span aria-hidden="true">→</span>
+              </Link>
+            </article>
+
+          </div>
+        </section>
         {/* COURSES */}
         <section className="mt-10">
           <div className="mb-5">

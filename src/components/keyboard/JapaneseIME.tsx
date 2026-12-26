@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import { convertRomaji } from "@/lib/japanese/romaji";
 
 type Candidate = {
   kanji: string;
@@ -108,38 +109,6 @@ const dictionary: Record<string, Candidate[]> = {
   ],
 };
 
-const romajiMap: Record<string, string> = {
-  kya: "きゃ", kyu: "きゅ", kyo: "きょ",
-  sha: "しゃ", shu: "しゅ", sho: "しょ",
-  cha: "ちゃ", chu: "ちゅ", cho: "ちょ",
-  nya: "にゃ", nyu: "にゅ", nyo: "にょ",
-  hya: "ひゃ", hyu: "ひゅ", hyo: "ひょ",
-  mya: "みゃ", myu: "みゅ", myo: "みょ",
-  rya: "りゃ", ryu: "りゅ", ryo: "りょ",
-  gya: "ぎゃ", gyu: "ぎゅ", gyo: "ぎょ",
-  ja: "じゃ", ju: "じゅ", jo: "じょ",
-  bya: "びゃ", byu: "びゅ", byo: "びょ",
-  pya: "ぴゃ", pyu: "ぴゅ", pyo: "ぴょ",
-
-  shi: "し", chi: "ち", tsu: "つ", fu: "ふ", ji: "じ",
-
-  ka: "か", ki: "き", ku: "く", ke: "け", ko: "こ",
-  sa: "さ", si: "し", su: "す", se: "せ", so: "そ",
-  ta: "た", ti: "ち", tu: "つ", te: "て", to: "と",
-  na: "な", ni: "に", nu: "ぬ", ne: "ね", no: "の",
-  ha: "は", hi: "ひ", hu: "ふ", he: "へ", ho: "ほ",
-  ma: "ま", mi: "み", mu: "む", me: "め", mo: "も",
-  ya: "や", yu: "ゆ", yo: "よ",
-  ra: "ら", ri: "り", ru: "る", re: "れ", ro: "ろ",
-  wa: "わ", wo: "を",
-  ga: "が", gi: "ぎ", gu: "ぐ", ge: "げ", go: "ご",
-  za: "ざ", zi: "じ", zu: "ず", ze: "ぜ", zo: "ぞ",
-  da: "だ", di: "ぢ", du: "づ", de: "で", do: "ど",
-  ba: "ば", bi: "び", bu: "ぶ", be: "べ", bo: "ぼ",
-  pa: "ぱ", pi: "ぴ", pu: "ぷ", pe: "ぺ", po: "ぽ",
-  a: "あ", i: "い", u: "う", e: "え", o: "お",
-};
-
 const kanaRows = [
   ["あ", "い", "う", "え", "お"],
   ["か", "き", "く", "け", "こ"],
@@ -152,72 +121,6 @@ const kanaRows = [
   ["ら", "り", "る", "れ", "ろ"],
   ["わ", "を", "ん"],
 ];
-
-function convertRomaji(input: string): string {
-  const value = input.toLowerCase();
-  const keys = Object.keys(romajiMap).sort(
-    (a, b) => b.length - a.length
-  );
-
-  let result = "";
-  let index = 0;
-
-  while (index < value.length) {
-    const remaining = value.slice(index);
-
-    if (
-      index + 1 < value.length &&
-      value[index] === value[index + 1] &&
-      /[bcdfghjklmpqrstvwxyz]/.test(value[index]) &&
-      value[index] !== "n"
-    ) {
-      result += "っ";
-      index++;
-      continue;
-    }
-
-    if (remaining.startsWith("n'")) {
-      result += "ん";
-      index += 2;
-      continue;
-    }
-
-    if (
-      value[index] === "n" &&
-      index + 1 < value.length &&
-      !/[aiueoyn]/.test(value[index + 1])
-    ) {
-      result += "ん";
-      index++;
-      continue;
-    }
-
-    if (
-      value[index] === "n" &&
-      index === value.length - 1
-    ) {
-      result += "ん";
-      index++;
-      continue;
-    }
-
-    const match = keys.find((key) => remaining.startsWith(key));
-
-    if (match) {
-      result += romajiMap[match];
-      index += match.length;
-      continue;
-    }
-
-    const incomplete = keys.some((key) => key.startsWith(remaining));
-
-    if (incomplete) break;
-
-    index++;
-  }
-
-  return result;
-}
 
 export default function JapaneseIME() {
   const [romaji, setRomaji] = useState("");

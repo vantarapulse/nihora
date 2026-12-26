@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { convertRomaji, toHiragana, toKatakana } from "@/lib/japanese/romaji";
 
 type Script = "hiragana" | "katakana";
 
@@ -60,42 +61,6 @@ const smallKana = [
   "ゃ", "ゅ", "ょ", "っ",
 ];
 
-const romajiMap: Record<string, string> = {
-  kya: "きゃ", kyu: "きゅ", kyo: "きょ",
-  sha: "しゃ", shu: "しゅ", sho: "しょ",
-  cha: "ちゃ", chu: "ちゅ", cho: "ちょ",
-  nya: "にゃ", nyu: "にゅ", nyo: "にょ",
-  hya: "ひゃ", hyu: "ひゅ", hyo: "ひょ",
-  mya: "みゃ", myu: "みゅ", myo: "みょ",
-  rya: "りゃ", ryu: "りゅ", ryo: "りょ",
-  gya: "ぎゃ", gyu: "ぎゅ", gyo: "ぎょ",
-  ja: "じゃ", ju: "じゅ", jo: "じょ",
-  bya: "びゃ", byu: "びゅ", byo: "びょ",
-  pya: "ぴゃ", pyu: "ぴゅ", pyo: "ぴょ",
-
-  shi: "し", chi: "ち", tsu: "つ", fu: "ふ",
-  ji: "じ",
-
-  ka: "か", ki: "き", ku: "く", ke: "け", ko: "こ",
-  sa: "さ", si: "し", su: "す", se: "せ", so: "そ",
-  ta: "た", ti: "ち", tu: "つ", te: "て", to: "と",
-  na: "な", ni: "に", nu: "ぬ", ne: "ね", no: "の",
-  ha: "は", hi: "ひ", hu: "ふ", he: "へ", ho: "ほ",
-  ma: "ま", mi: "み", mu: "む", me: "め", mo: "も",
-  ya: "や", yu: "ゆ", yo: "よ",
-  ra: "ら", ri: "り", ru: "る", re: "れ", ro: "ろ",
-  wa: "わ", wo: "を",
-
-  ga: "が", gi: "ぎ", gu: "ぐ", ge: "げ", go: "ご",
-  za: "ざ", zi: "じ", zu: "ず", ze: "ぜ", zo: "ぞ",
-  da: "だ", di: "ぢ", du: "づ", de: "で", do: "ど",
-  ba: "ば", bi: "び", bu: "ぶ", be: "べ", bo: "ぼ",
-  pa: "ぱ", pi: "ぴ", pu: "ぷ", pe: "ぺ", po: "ぽ",
-
-  a: "あ", i: "い", u: "う", e: "え", o: "お",
-  n: "ん",
-};
-
 const dakuten: Record<string, string> = {
   か: "が", き: "ぎ", く: "ぐ", け: "げ", こ: "ご",
   さ: "ざ", し: "じ", す: "ず", せ: "ぜ", そ: "ぞ",
@@ -106,70 +71,6 @@ const dakuten: Record<string, string> = {
 const handakuten: Record<string, string> = {
   は: "ぱ", ひ: "ぴ", ふ: "ぷ", へ: "ぺ", ほ: "ぽ",
 };
-
-function toKatakana(value: string) {
-  return value.replace(/[ぁ-ゖ]/g, (char) =>
-    String.fromCharCode(char.charCodeAt(0) + 0x60)
-  );
-}
-
-function toHiragana(value: string) {
-  return value.replace(/[ァ-ヶ]/g, (char) =>
-    String.fromCharCode(char.charCodeAt(0) - 0x60)
-  );
-}
-
-function convertRomaji(value: string) {
-  const input = value.toLowerCase().replace(/\s+/g, "");
-
-  const keys = Object.keys(romajiMap).sort(
-    (a, b) => b.length - a.length
-  );
-
-  let result = "";
-  let i = 0;
-
-  while (i < input.length) {
-    // Konsonan ganda: gakkou -> がっこう
-    if (
-      i + 1 < input.length &&
-      input[i] === input[i + 1] &&
-      /[bcdfghjklmpqrstvwxyz]/.test(input[i]) &&
-      input[i] !== "n"
-    ) {
-      result += "っ";
-      i++;
-      continue;
-    }
-
-    // Bunyi n sebelum konsonan atau di akhir kata
-    if (
-      input[i] === "n" &&
-      (
-        i === input.length - 1 ||
-        !/[aiueoy]/.test(input[i + 1])
-      )
-    ) {
-      result += "ん";
-      i++;
-      continue;
-    }
-
-    const match = keys.find((key) =>
-      input.startsWith(key, i)
-    );
-
-    if (match) {
-      result += romajiMap[match];
-      i += match.length;
-    } else {
-      result += input[i];
-      i++;
-    }
-  }
-
-  return result;
-}
 
 export default function JapaneseKeyboard({
   initialScript = "hiragana",
