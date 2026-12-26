@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import { recordLessonProgress } from "@/lib/progress";
 
 type Kanji = {
   id: number;
@@ -18,6 +19,8 @@ export default function KanjiLearnPage() {
   const [kanjiList, setKanjiList] = useState<Kanji[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [learnedIds, setLearnedIds] = useState<number[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -88,6 +91,44 @@ export default function KanjiLearnPage() {
         ))}
       </div>
     );
+  }
+
+  function revealAnswer() {
+    setRevealed(true);
+  }
+
+  async function markCurrentLearned() {
+    if (!currentKanji || saving || learnedIds.includes(currentKanji.id)) return;
+
+    setSaving(true);
+
+    try {
+      const result = await recordLessonProgress(
+        "kanji",
+        String(currentKanji.id)
+      );
+
+      if (!result.success) {
+        const { data } = await supabase.auth.getSession();
+
+        alert(
+          !data.session
+            ? "Login terlebih dahulu agar progres Kanji tersimpan."
+            : "Progres gagal disimpan. Silakan coba lagi."
+        );
+        return;
+      }
+
+      setLearnedIds((previous) =>
+        previous.includes(currentKanji.id)
+          ? previous
+          : [...previous, currentKanji.id]
+      );
+    } catch {
+      alert("Terjadi kesalahan saat menyimpan progres Kanji.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   function goPrevious() {
@@ -194,10 +235,11 @@ export default function KanjiLearnPage() {
 
           {!revealed ? (
             <button
-              onClick={() => setRevealed(true)}
-              className="w-full rounded-xl bg-indigo-600 px-6 py-4 font-semibold text-white transition hover:bg-indigo-700"
+              onClick={revealAnswer}
+              disabled={saving}
+              className="w-full rounded-xl bg-indigo-600 px-6 py-4 font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-50"
             >
-              Tampilkan Jawaban
+              {saving ? "Menyimpan..." : "Tampilkan Jawaban"}
             </button>
           ) : (
             <div className="space-y-5 text-left">
@@ -228,6 +270,22 @@ export default function KanjiLearnPage() {
                 onClick={() => setRevealed(false)}
                 className="w-full rounded-xl border border-indigo-200 px-5 py-3 font-semibold text-indigo-700 hover:bg-indigo-50"
               >
+                <button
+                  onClick={markCurrentLearned}
+                  disabled={saving || learnedIds.includes(currentKanji.id)}
+                  className={`w-full rounded-xl px-5 py-3 font-semibold transition disabled:opacity-60 ${
+                    learnedIds.includes(currentKanji.id)
+                      ? "bg-emerald-100 text-emerald-700"
+                      : "bg-indigo-600 text-white hover:bg-indigo-700"
+                  }`}
+                >
+                  {saving
+                    ? "Menyimpan..."
+                    : learnedIds.includes(currentKanji.id)
+                      ? "Sudah Dipelajari ✓"
+                      : "Tandai Sudah Dipelajari"}
+                </button>
+
                 Sembunyikan Jawaban
               </button>
             </div>

@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import { recordLessonProgress } from "@/lib/progress";
 
 type Character = {
   id: number;
@@ -54,6 +55,8 @@ export default function KatakanaPage() {
   const [answered, setAnswered] = useState(false);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
+  const [savingProgress, setSavingProgress] = useState(false);
+  const [learnedIds, setLearnedIds] = useState<number[]>([]);
 
   useEffect(() => {
     async function fetchCharacters() {
@@ -86,6 +89,48 @@ export default function KatakanaPage() {
     questionIndex !== undefined
       ? characters[questionIndex]
       : null;
+
+  async function markCurrentLearned() {
+    if (!current || savingProgress || learnedIds.includes(current.id)) return;
+
+    setSavingProgress(true);
+
+    try {
+      const result = await recordLessonProgress(
+        "katakana",
+        String(current.id)
+      );
+
+      if (!result.success) {
+        const { data } = await supabase.auth.getSession();
+
+        alert(
+          !data.session
+            ? id
+              ? "Login terlebih dahulu agar progres Katakana tersimpan."
+              : "Please login to save your Katakana progress."
+            : id
+              ? "Progres gagal disimpan. Silakan coba lagi."
+              : "Failed to save progress. Please try again."
+        );
+        return;
+      }
+
+      setLearnedIds((previous) =>
+        previous.includes(current.id)
+          ? previous
+          : [...previous, current.id]
+      );
+    } catch {
+      alert(
+        id
+          ? "Terjadi kesalahan saat menyimpan progres Katakana."
+          : "An error occurred while saving Katakana progress."
+      );
+    } finally {
+      setSavingProgress(false);
+    }
+  }
 
   function speak(character: string) {
     if (
@@ -323,6 +368,22 @@ export default function KatakanaPage() {
                     🔊 {id ? "Dengarkan Pengucapan" : "Listen to Pronunciation"}
                   </button>
                 </div>
+
+                <button
+                  onClick={markCurrentLearned}
+                  disabled={savingProgress || !current || learnedIds.includes(current.id)}
+                  className={`mt-5 w-full rounded-xl px-5 py-3 font-bold transition disabled:opacity-60 ${
+                    current && learnedIds.includes(current.id)
+                      ? "bg-green-100 text-green-700"
+                      : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                  }`}
+                >
+                  {savingProgress
+                    ? id ? "Menyimpan..." : "Saving..."
+                    : current && learnedIds.includes(current.id)
+                      ? id ? "Sudah Dipelajari ✓" : "Learned ✓"
+                      : id ? "Tandai Sudah Dipelajari" : "Mark as Learned"}
+                </button>
 
                 <div className="mt-6 flex items-center justify-between gap-3">
                   <button

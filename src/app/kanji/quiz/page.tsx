@@ -118,9 +118,9 @@ export default function KanjiQuizPage() {
 
     const allKanji = (data ?? []) as Kanji[];
 
-    if (allKanji.length < 4) {
+    if (allKanji.length < 20) {
       setError(
-        `Data Kanji ${jlptLevel} belum cukup. Minimal 4 Kanji diperlukan.`
+        `Data Kanji ${jlptLevel} belum cukup. Minimal 20 Kanji diperlukan untuk membuat kuis.`
       );
       setLoading(false);
       return;
@@ -132,7 +132,7 @@ export default function KanjiQuizPage() {
 
     const selectedQuestions = shuffled.slice(
       0,
-      Math.min(10, shuffled.length)
+      Math.min(20, shuffled.length)
     );
 
     const generated: Question[] = selectedQuestions.map((kanji) => {

@@ -30,7 +30,7 @@ export default function LoginPage() {
         if (error) {
           setMessage(error.message);
         } else {
-          router.push("/grammar");
+          router.push("/");
           router.refresh();
         }
       } else {
@@ -42,7 +42,7 @@ export default function LoginPage() {
         if (error) {
           setMessage(error.message);
         } else if (data.session) {
-          router.push("/grammar");
+          router.push("/");
           router.refresh();
         } else {
           setMessage(
