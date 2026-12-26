@@ -18,6 +18,7 @@ type CourseStats = {
   katakana: number;
   kanji: number;
   grammar: number;
+  listening: number;
 };
 
 type LearningStats = {
@@ -32,6 +33,7 @@ const initialStats: CourseStats = {
   katakana: 0,
   kanji: 0,
   grammar: 0,
+  listening: 0,
 };
 
 const initialLearningStats: LearningStats = {
@@ -69,6 +71,13 @@ const courseStyles = {
     iconBg: "bg-violet-500",
     bar: "bg-violet-500",
     tag: "bg-violet-100 text-violet-700",
+  },
+  listening: {
+    icon: "🎧",
+    shell: "from-indigo-100 to-violet-50",
+    iconBg: "bg-indigo-500",
+    bar: "bg-indigo-500",
+    tag: "bg-indigo-100 text-indigo-700",
   },
 };
 
@@ -209,6 +218,7 @@ export default function Home() {
           katakana: katakanaCount.count ?? 0,
           kanji: kanjiCount.count ?? 0,
           grammar: grammarCount.count ?? 0,
+          listening: 1,
         });
 
         if (!userId) {
@@ -221,7 +231,7 @@ export default function Home() {
           .select("course, lesson_key, completed")
           .eq("user_id", userId)
           .eq("completed", true)
-          .in("course", ["hiragana", "katakana", "kanji"]);
+          .in("course", ["hiragana", "katakana", "kanji", "listening"]);
 
         if (lessonError) throw lessonError;
 
@@ -249,6 +259,7 @@ export default function Home() {
           katakana: uniqueLessons("katakana"),
           kanji: uniqueLessons("kanji"),
           grammar: uniqueGrammar,
+          listening: uniqueLessons("listening"),
         });
       } catch (error) {
         console.error("Course dashboard error:", error);
@@ -393,6 +404,12 @@ export default function Home() {
       title: "Grammar",
       subtitle: id ? "Bangun pola kalimat Jepang" : "Build Japanese sentence patterns",
       href: "/grammar",
+    },
+    {
+      key: "listening" as const,
+      title: "Listening",
+      subtitle: id ? "Latih kemampuan mendengarkan bahasa Jepang" : "Practice Japanese listening comprehension",
+      href: "/listening",
     },
   ];
 

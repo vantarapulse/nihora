@@ -267,25 +267,25 @@ export default function KanjiLearnPage() {
               </div>
 
               <button
+                onClick={markCurrentLearned}
+                disabled={saving || learnedIds.includes(currentKanji.id)}
+                className={`w-full rounded-xl px-5 py-3 font-semibold transition disabled:opacity-60 ${
+                  learnedIds.includes(currentKanji.id)
+                    ? "bg-emerald-100 text-emerald-700"
+                    : "bg-indigo-600 text-white hover:bg-indigo-700"
+                }`}
+              >
+                {saving
+                  ? "Menyimpan..."
+                  : learnedIds.includes(currentKanji.id)
+                    ? "Sudah Dipelajari ✓"
+                    : "Tandai Sudah Dipelajari"}
+              </button>
+
+              <button
                 onClick={() => setRevealed(false)}
                 className="w-full rounded-xl border border-indigo-200 px-5 py-3 font-semibold text-indigo-700 hover:bg-indigo-50"
               >
-                <button
-                  onClick={markCurrentLearned}
-                  disabled={saving || learnedIds.includes(currentKanji.id)}
-                  className={`w-full rounded-xl px-5 py-3 font-semibold transition disabled:opacity-60 ${
-                    learnedIds.includes(currentKanji.id)
-                      ? "bg-emerald-100 text-emerald-700"
-                      : "bg-indigo-600 text-white hover:bg-indigo-700"
-                  }`}
-                >
-                  {saving
-                    ? "Menyimpan..."
-                    : learnedIds.includes(currentKanji.id)
-                      ? "Sudah Dipelajari ✓"
-                      : "Tandai Sudah Dipelajari"}
-                </button>
-
                 Sembunyikan Jawaban
               </button>
             </div>

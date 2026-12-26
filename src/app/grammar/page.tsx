@@ -1,4 +1,4 @@
-﻿
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -94,7 +94,7 @@ export default function GrammarPage() {
           .from("grammar_progress")
           .select("lesson_number, status")
           .eq("user_id", user.id)
-          .eq("status", "completed");
+          .eq("status", "selesai");
 
       if (!active) return;
 
@@ -453,4 +453,3 @@ export default function GrammarPage() {
     </main>
   );
 }
-
